@@ -34,3 +34,21 @@ Support desk. Decision records: whoever signed them.
 ---
 
 Exported 2026-10-04 from the `support` repo, `apps/kb/` → `src/`.
+
+## #4471, split
+
+`/kb/incidents/4471-problems` ([source](src/routes/kb/incidents/4471-problems/+page.svx)) shows the
+problems inside #4471, one ticket each. Its counts come from `src/lib/kb/problems.ts` through
+`src/lib/kb/ProblemTable.svelte`.
+
+The page as the desk sees it: [`rendered/kb/incidents/4471-problems/index.html`](rendered/kb/incidents/4471-problems/index.html)
+(the whole kb, prerendered, is in `rendered/`).
+
+To render it again:
+
+```
+npm ci
+npm run build
+```
+
+`build/` then holds the site; `rendered/` is a copy of it.

@@ -1,0 +1,84 @@
+---
+layout: runbook
+title: '#4471 · what the reports show'
+owner: arjunfulp
+status: open
+reviewed: 2026-12-07
+signature: arjunfulp
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+
+  const repo = 'https://github.com/arjunfulp/mega-s01e03-what-it-shows';
+  const tickets = {
+    parser: `${repo}/issues/1`,
+    hint: `${repo}/issues/2`,
+    'one-day-move': `${repo}/issues/3`,
+  };
+</script>
+
+[#4471](/kb/incidents/4471) was merged as one issue and marked known. Read report by report, it is
+more than one bug. Each problem below has its own cause, its own fix and its own ticket. Fixing the
+parser does not close the others.
+
+<Callout kind="warn">
+#4471 is not one issue. Count and fix each problem on its own ticket.
+</Callout>
+
+## The problems
+
+<ProblemTable ticket={4471} {tickets} />
+
+## parser: the shared parser reads dates month first
+
+Every tenant on file writes the day first. The shared parser reads every date month first, so a
+booking for 7 April goes out for 4 July (R-41200). This is the bug #4471 was opened for. It covers
+reports from every tenant and every channel, except the two problems below.
+
+Fix: parse with the tenant's locale, not month first.
+[Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/1).
+
+## hint: booking-v3 prints MM/DD/YYYY under its date field
+
+On `booking-v3` the form's hint tells people to type the month first. The form then reads what
+they typed the tenant's way, day first. The symptom is the same flipped date, but the parser is not
+involved: a parser fix leaves these reports open. They come only through the form channel of
+tenants on `booking-v3`. The 4471 page already shows them as "not this ticket — no ticket of its
+own".
+
+Fix: print the tenant's own order under the field, as `booking-v2` does (`DD/MM/YYYY`).
+[Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/2).
+
+## one-day-move: the date moves by one day, not by a month
+
+These reports do not describe a flip. Tuesday 12 May shows as Monday 11 May (R-41202). A client in
+Lisbon gets Tuesday and a client in Toronto gets Monday for the same meeting (R-41344). An invite
+arrives before the booking was made (R-41236). A month-first parser cannot do that. It looks like a
+time-zone shift on the date. The desk already read them this way in `desk-notes.json`; the 4471
+page counted them under `parser` by tenant and footnoted them.
+
+Fix: keep the booking's date in the tenant's time zone when the invite is built.
+[Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/3).
+
+## How the counts are made
+
+- One report per id. The ticket system exports in overlapping pages, so some reports come twice.
+- Cause by tenant, not by intake tag. Intake guesses from the reporter's browser; the tenant's locale
+  and booking form decide (`causes.ts`). The "intake tagged" column shows how often the guess is off.
+- A report the desk read as a one-day move (`desk-notes.json`) counts under `one-day-move`.
+- Subject lines say nothing about the cause. The same subject covers different problems, so decision
+  [0001](/kb/decisions/0001-dedupe-by-subject) cannot keep them apart.
+
+Every number on this page is computed from the data when the page renders. When the desk merges or
+reads more reports, the counts follow.
+
+## On the desk
+
+- A date report that came through a `booking-v3` form goes to the `hint` ticket.
+- A date that moved by one day goes to the `one-day-move` ticket; add its id to `desk-notes.json`.
+- Every other flipped date goes to the `parser` ticket.
+
+<RenderStamp {signature} />
