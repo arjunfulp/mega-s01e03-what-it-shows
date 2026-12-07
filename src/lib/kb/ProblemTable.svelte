@@ -11,7 +11,6 @@
   const unique = uniqueById(all).length;
   const merged = $derived(mergedInto(all, ticket));
   const groups = $derived(groupByProblem(merged, tenantOf, notes.oneDayMove));
-  const counted = $derived(groups.reduce((n, g) => n + g.reports.length, 0));
   const list = (m: Record<string, number>) =>
     Object.entries(m)
       .sort((a, b) => b[1] - a[1])
@@ -25,10 +24,7 @@
   <strong>{groups.length}</strong>
   {groups.length === 1 ? 'problem' : 'problems'}
 </p>
-<p class="how">
-  {all.length} rows in the export · {unique} unique ids, so {all.length - unique} rows were repeats ·
-  {counted === merged.length ? 'every report placed once' : `${merged.length - counted} reports not placed`}
-</p>
+<p class="how">{all.length} rows in the export · {unique} unique ids, so {all.length - unique} rows were repeats</p>
 
 <table>
   <thead>
@@ -38,7 +34,7 @@
     {#each groups as g (g.problem)}
       <tr class:open={!tickets[g.problem]}>
         <td><code>{g.problem}</code></td>
-        <td>{g.reports.length}</td>
+        <td>{g.reports.length}{g.filedUnder.length ? '*' : ''}</td>
         <td>{g.tenants.length}</td>
         <td class="small">{list(g.channels)}</td>
         <td class="small">{list(g.taggedAs)}</td>
@@ -51,6 +47,13 @@
   </tbody>
 </table>
 
+{#each groups.filter((g) => g.filedUnder.length) as g (g.problem)}
+  <p class="note">
+    * {g.reports.length} reports the desk read as a <code>{g.problem}</code> (desk-notes.json). The desk counts them where
+    they are filed by tenant, under <code>{g.filedUnder.join(', ')}</code>, and they have their own ticket too.
+  </p>
+{/each}
+
 {#each groups as g (g.problem)}
   <details>
     <summary><code>{g.problem}</code>: {g.reports.length} reports from {g.tenants.join(', ')}</summary>
@@ -60,7 +63,7 @@
 
 <style>
   .sum { font-size: 1.1rem; margin-bottom: 0; }
-  .how, .small { color: var(--muted); font-size: 0.85em; }
+  .how, .small, .note { color: var(--muted); font-size: 0.85em; }
   .how { margin-top: 0.2rem; }
   .open td { background: var(--warn-bg); }
   .open td:last-child { color: var(--warn); font-weight: 600; }

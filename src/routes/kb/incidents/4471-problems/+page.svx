@@ -35,8 +35,9 @@ parser does not close the others.
 ## parser: the shared parser reads dates month first
 
 Every tenant on file writes the day first. The shared parser reads every date month first, so a
-booking for 7 April goes out for 4 July (R-41200). This is the bug #4471 was opened for. It covers
-reports from every tenant and every channel, except the two problems below.
+booking for 7 April goes out for 4 July (R-41200). This is the bug #4471 was opened for. The desk
+files a report here by its tenant: every tenant and every channel, except the form of `booking-v3`
+(`hint`, below).
 
 Fix: parse with the tenant's locale, not month first.
 [Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/1).
@@ -57,8 +58,8 @@ Fix: print the tenant's own order under the field, as `booking-v2` does (`DD/MM/
 These reports do not describe a flip. Tuesday 12 May shows as Monday 11 May (R-41202). A client in
 Lisbon gets Tuesday and a client in Toronto gets Monday for the same meeting (R-41344). An invite
 arrives before the booking was made (R-41236). A month-first parser cannot do that. It looks like a
-time-zone shift on the date. The desk already read them this way in `desk-notes.json`; the 4471
-page counted them under `parser` by tenant and footnoted them.
+time-zone shift on the date. The desk already read them this way in `desk-notes.json`. By tenant
+they are filed under `parser`, and the desk counts them there too, so they appear in both counts.
 
 Fix: keep the booking's date in the tenant's time zone when the invite is built.
 [Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/3).
@@ -68,7 +69,9 @@ Fix: keep the booking's date in the tenant's time zone when the invite is built.
 - One report per id. The ticket system exports in overlapping pages, so some reports come twice.
 - Cause by tenant, not by intake tag. Intake guesses from the reporter's browser; the tenant's locale
   and booking form decide (`causes.ts`). The "intake tagged" column shows how often the guess is off.
-- A report the desk read as a one-day move (`desk-notes.json`) counts under `one-day-move`.
+- Counted with the desk's own view, as the kb's cause table counts: a report the desk read as a
+  one-day move (`desk-notes.json`) stays counted where it is filed, and is also listed under
+  `one-day-move`.
 - Subject lines say nothing about the cause. The same subject covers different problems, so decision
   [0001](/kb/decisions/0001-dedupe-by-subject) cannot keep them apart.
 
