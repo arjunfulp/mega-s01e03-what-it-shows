@@ -5,7 +5,11 @@
   import { tenantOf } from '#lib/kb/locales';
   import { groupByProblem, mergedInto, type Problem } from '#lib/kb/problems';
 
-  let { ticket, tickets = {} }: { ticket: number; tickets?: Partial<Record<Problem, string>> } = $props();
+  let {
+    ticket,
+    tickets = {},
+    states = {},
+  }: { ticket: number; tickets?: Partial<Record<Problem, string>>; states?: Partial<Record<Problem, string>> } = $props();
 
   const all = rows as Report[];
   const unique = uniqueById(all).length;
@@ -28,7 +32,7 @@
 
 <table>
   <thead>
-    <tr><th>problem</th><th>reports</th><th>tenants</th><th>came in by</th><th>intake tagged</th><th>seen</th><th>ticket</th></tr>
+    <tr><th>problem</th><th>reports</th><th>tenants</th><th>came in by</th><th>intake tagged</th><th>seen</th><th>ticket</th><th>state</th></tr>
   </thead>
   <tbody>
     {#each groups as g (g.problem)}
@@ -42,6 +46,7 @@
         <td>
           {#if tickets[g.problem]}<a href={tickets[g.problem]}>{ticketNo(tickets[g.problem]!)}</a>{:else}no ticket yet{/if}
         </td>
+        <td class:still={states[g.problem] === 'open'}>{states[g.problem] ?? ''}</td>
       </tr>
     {/each}
   </tbody>
@@ -66,7 +71,8 @@
   .how, .small, .note { color: var(--muted); font-size: 0.85em; }
   .how { margin-top: 0.2rem; }
   .open td { background: var(--warn-bg); }
-  .open td:last-child { color: var(--warn); font-weight: 600; }
+  .open td:nth-last-child(2) { color: var(--warn); font-weight: 600; }
+  .still { color: var(--warn); font-weight: 600; }
   details { margin: 0.4rem 0; font-size: 0.9rem; }
   .ids { font: 0.8rem var(--mono); color: var(--muted); word-spacing: 0.3em; }
 </style>

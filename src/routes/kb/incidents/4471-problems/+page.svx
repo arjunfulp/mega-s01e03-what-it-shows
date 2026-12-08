@@ -3,7 +3,7 @@ layout: runbook
 title: '#4471 · what the reports show'
 owner: arjunfulp
 status: open
-reviewed: 2026-12-07
+reviewed: 2026-12-08
 signature: arjunfulp
 ---
 
@@ -18,19 +18,27 @@ signature: arjunfulp
     hint: `${repo}/issues/2`,
     'one-day-move': `${repo}/issues/3`,
   };
+  const states = {
+    parser: 'fixed',
+    hint: "won't fix",
+    'one-day-move': 'open',
+  };
 </script>
 
 [#4471](/kb/incidents/4471) was merged as one issue and marked known. Read report by report, it is
 more than one bug. Each problem below has its own cause, its own fix and its own ticket. Fixing the
 parser does not close the others.
 
+Engineering closed #4471 on 5 October: the parser is fixed, and the `booking-v3` form is retired.
+That closes two of the three problems. Nothing has been done about the one-day move.
+
 <Callout kind="warn">
-#4471 is not one issue. Count and fix each problem on its own ticket.
+#4471 is closed, but the one-day move is still open. Keep its ticket open until its own fix ships.
 </Callout>
 
 ## The problems
 
-<ProblemTable ticket={4471} {tickets} />
+<ProblemTable ticket={4471} {tickets} {states} />
 
 ## parser: the shared parser reads dates month first
 
@@ -41,6 +49,9 @@ files a report here by its tenant: every tenant and every channel, except the fo
 
 Fix: parse with the tenant's locale, not month first.
 [Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/1).
+
+**Fixed.** `fix(dates): parse dd/mm for eu locales` shipped and #4471 closed on 5 October. Ticket
+closed as completed.
 
 ## hint: booking-v3 prints MM/DD/YYYY under its date field
 
@@ -53,6 +64,9 @@ own".
 Fix: print the tenant's own order under the field, as `booking-v2` does (`DD/MM/YYYY`).
 [Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/2).
 
+**Won't fix.** Engineering retired the `booking-v3` form instead, so no new report can come through
+it. Ticket closed as not planned.
+
 ## one-day-move: the date moves by one day, not by a month
 
 These reports do not describe a flip. Tuesday 12 May shows as Monday 11 May (R-41202). A client in
@@ -63,6 +77,10 @@ they are filed under `parser`, and the desk counts them there too, so they appea
 
 Fix: keep the booking's date in the tenant's time zone when the invite is built.
 [Ticket](https://github.com/arjunfulp/mega-s01e03-what-it-shows/issues/3).
+
+**Still open.** The parser fix reads day and month the tenant's way. It does not move a date back by
+a day, and these reports do not come from the `booking-v3` form. Closing #4471 did not touch them.
+The ticket stays open.
 
 ## How the counts are made
 
@@ -80,8 +98,9 @@ reads more reports, the counts follow.
 
 ## On the desk
 
-- A date report that came through a `booking-v3` form goes to the `hint` ticket.
 - A date that moved by one day goes to the `one-day-move` ticket; add its id to `desk-notes.json`.
-- Every other flipped date goes to the `parser` ticket.
+- A day and month that swap in a booking made after 5 October means the parser fix missed a case:
+  reopen the `parser` ticket.
+- The `booking-v3` form is retired. A report that still names it goes to the `hint` ticket.
 
 <RenderStamp {signature} />
